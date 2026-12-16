@@ -1,0 +1,266 @@
+:root {
+  color-scheme: light;
+  --color-bg: #faf8f5;
+  --color-surface: #ffffff;
+  --color-border: #e4ddd3;
+  --color-text: #2b2420;
+  --color-text-muted: #71655a;
+  --color-primary: #b5572b;
+  --color-primary-hover: #943f1a;
+  --color-star: #d9a441;
+  font-family: "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  color: var(--color-text);
+  background: var(--color-bg);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+h1, h2, h3, h4 {
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+a {
+  color: var(--color-primary);
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+  border: 1px solid var(--color-primary);
+  background: var(--color-primary);
+  color: white;
+  border-radius: 6px;
+  padding: 0.5rem 1rem;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+button:hover:not(:disabled) {
+  background: var(--color-primary-hover);
+}
+
+input[type="text"],
+input[type="number"] {
+  font: inherit;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: var(--color-surface);
+}
+
+.app-nav {
+  display: flex;
+  gap: 1.5rem;
+  padding: 1rem 2rem;
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.page {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 2rem;
+}
+
+.page-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.page-header__actions {
+  display: flex;
+  gap: 1rem;
+}
+
+.error {
+  color: #a3262c;
+}
+
+.hint {
+  color: var(--color-text-muted);
+  font-style: italic;
+}
+
+.meal-group-row {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  padding: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.meal-group-row label {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+  gap: 0.25rem;
+}
+
+.meal-group-row__descriptor {
+  flex: 1;
+  min-width: 220px;
+}
+
+.meal-group-row__remove {
+  background: transparent;
+  border: none;
+  color: var(--color-text-muted);
+}
+
+.form-actions {
+  margin-top: 1.5rem;
+}
+
+.recipe-card,
+.meal-plan__meal {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 1.5rem;
+}
+
+.recipe-card__image {
+  width: 100%;
+  max-height: 240px;
+  object-fit: cover;
+  display: block;
+}
+
+.recipe-card__body {
+  padding: 1rem 1.25rem;
+}
+
+.recipe-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.recipe-card__meta {
+  color: var(--color-text-muted);
+  margin-top: 0.25rem;
+}
+
+.star-toggle {
+  background: transparent;
+  border: none;
+  color: var(--color-star);
+  font-size: 1.5rem;
+  line-height: 1;
+  padding: 0;
+}
+
+.star-toggle--small {
+  font-size: 1rem;
+  margin-right: 0.4rem;
+}
+
+.star-toggle--active {
+  color: var(--color-star);
+}
+
+.recipe-instructions {
+  padding: 0 1.25rem 1.25rem;
+  display: grid;
+  gap: 1.5rem;
+}
+
+.ingredient-list li,
+.instruction-list li {
+  margin-bottom: 0.4rem;
+}
+
+.recipe-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+}
+
+.tag-list {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.tag {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  padding: 0.25rem 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.tag button {
+  background: transparent;
+  border: none;
+  color: var(--color-text-muted);
+  padding: 0;
+}
+
+.similar-results {
+  margin: -1rem 0 1.5rem 0;
+  padding-left: 1.5rem;
+  color: var(--color-text-muted);
+}
+
+.shopping-list__aisle {
+  margin-bottom: 1.5rem;
+}
+
+.shopping-list__item {
+  list-style: none;
+}
+
+.shopping-list__item label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.shopping-list__item--checked {
+  text-decoration: line-through;
+  color: var(--color-text-muted);
+}
+
+.shopping-list__recipes {
+  color: var(--color-text-muted);
+  font-size: 0.85em;
+}
+
+.print-layout__toolbar {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+.print-checkbox {
+  display: inline-block;
+  width: 0.8em;
+  height: 0.8em;
+  border: 1px solid var(--color-text);
+  margin-right: 0.4em;
+}

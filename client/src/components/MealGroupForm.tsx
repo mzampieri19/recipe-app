@@ -1,0 +1,47 @@
+import type { MealGroup } from "../types/domain";
+
+interface MealGroupRowProps {
+  group: MealGroup;
+  onChange: (group: MealGroup) => void;
+  onRemove: () => void;
+  removable: boolean;
+}
+
+export function MealGroupRow({ group, onChange, onRemove, removable }: MealGroupRowProps) {
+  return (
+    <div className="meal-group-row">
+      <label>
+        Meals
+        <input
+          type="number"
+          min={1}
+          value={group.count}
+          onChange={(e) => onChange({ ...group, count: Number(e.target.value) })}
+        />
+      </label>
+      <label>
+        Servings each
+        <input
+          type="number"
+          min={1}
+          value={group.servingsPerMeal}
+          onChange={(e) => onChange({ ...group, servingsPerMeal: Number(e.target.value) })}
+        />
+      </label>
+      <label className="meal-group-row__descriptor">
+        Type of food (optional)
+        <input
+          type="text"
+          placeholder="e.g. Italian, vegetarian, something spicy"
+          value={group.descriptor ?? ""}
+          onChange={(e) => onChange({ ...group, descriptor: e.target.value })}
+        />
+      </label>
+      {removable && (
+        <button type="button" className="meal-group-row__remove" onClick={onRemove} aria-label="Remove meal group">
+          ✕
+        </button>
+      )}
+    </div>
+  );
+}

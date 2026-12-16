@@ -1,0 +1,27 @@
+@media print {
+  .no-print {
+    display: none !important;
+  }
+
+  .app-nav {
+    display: none;
+  }
+
+  body {
+    font-size: 12pt;
+    background: white;
+    color: black;
+  }
+
+  .recipe-section {
+    page-break-after: always;
+  }
+
+  .recipe-section:last-child {
+    page-break-after: auto;
+  }
+
+  a[href]::after {
+    content: none;
+  }
+}

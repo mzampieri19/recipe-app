@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: recipe-app
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SPOONACULAR_API_KEY
+        sync: false
+    # Render's free plan has an ephemeral filesystem: the SQLite database (favorites +
+    # meal plan history) resets whenever the service restarts or redeploys. To persist
+    # data across restarts, upgrade `plan` to a paid tier (e.g. "starter") and add:
+    #
+    # disk:
+    #   name: recipe-app-data
+    #   mountPath: /var/data
+    #   sizeGB: 1
+    #
+    # ...then set an additional env var `DB_PATH=/var/data/app.db` above.

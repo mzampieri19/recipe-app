@@ -15,7 +15,7 @@ to whoever is using the deployment).
 - **Client**: React + Vite + TypeScript, React Router
 - **Server**: Node + Express + TypeScript
 - **Data**: SQLite via Node's built-in [`node:sqlite`](https://nodejs.org/api/sqlite.html) module (no native build step required) — requires **Node >= 24**
-- **Recipes**: [Spoonacular API](https://spoonacular.com/food-api) (free tier, ~150 points/day), with a local read-through cache to stay within quota
+- **Recipes**: [Spoonacular API](https://spoonacular.com/food-api) (free tier is ~50 points/day), with a local read-through cache to stay within quota
 
 ## Setup
 

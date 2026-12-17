@@ -1,7 +1,9 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import request from "supertest";
 
-vi.mock("../spoonacular/client.js", () => ({
+vi.mock("../spoonacular/client.js", async (importOriginal) => ({
+  // Keep the real SpoonacularError class so `instanceof` checks in error handling still work.
+  ...(await importOriginal<typeof import("../spoonacular/client.js")>()),
   complexSearch: vi.fn(async (params: { number: number }) => ({
     results: Array.from({ length: params.number }, (_, i) => ({
       id: i + 1,
@@ -38,6 +40,7 @@ vi.mock("../spoonacular/client.js", () => ({
 }));
 
 const { app } = await import("../index.js");
+const { complexSearch, SpoonacularError } = await import("../spoonacular/client.js");
 
 describe("POST /api/meal-plan", () => {
   it("rejects an empty mealGroups payload", async () => {
@@ -101,5 +104,45 @@ describe("GET /api/meal-plan/:id/shopping-list", () => {
     const flour = bakingAisle.items.find((item: { normalizedName: string }) => item.normalizedName === "flour");
     // both mock recipes contribute 2 cups flour each -> summed to 4
     expect(flour.lines[0].amount).toBe(4);
+  });
+});
+
+describe("Spoonacular quota exhaustion", () => {
+  beforeEach(async () => {
+    // Earlier tests populate the search cache, which would short-circuit the
+    // upstream call we're trying to force into failing here.
+    const { db } = await import("../db/client.js");
+    db.exec("DELETE FROM search_cache");
+  });
+
+  afterEach(() => {
+    vi.mocked(complexSearch).mockReset();
+  });
+
+  it("returns a distinct 429 + quotaExhausted flag when the daily quota is spent", async () => {
+    vi.mocked(complexSearch).mockRejectedValue(
+      new SpoonacularError("Your daily points limit has been reached.", 402, true)
+    );
+
+    const response = await request(app)
+      .post("/api/meal-plan")
+      .send({ mealGroups: [{ count: 1, servingsPerMeal: 2 }] });
+
+    expect(response.status).toBe(429);
+    expect(response.body.quotaExhausted).toBe(true);
+    expect(response.body.error).toMatch(/quota/i);
+  });
+
+  it("still returns 502 for other upstream failures", async () => {
+    vi.mocked(complexSearch).mockRejectedValue(
+      new SpoonacularError("Internal server error", 500, false)
+    );
+
+    const response = await request(app)
+      .post("/api/meal-plan")
+      .send({ mealGroups: [{ count: 1, servingsPerMeal: 2 }] });
+
+    expect(response.status).toBe(502);
+    expect(response.body.quotaExhausted).toBeUndefined();
   });
 });

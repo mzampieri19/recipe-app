@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { generateMealPlan, getMealPlan, regenerateMeal } from "../services/mealPlanService.js";
+import { respondWithUpstreamError } from "./errorResponse.js";
 import type { MealGroup } from "../types/domain.js";
 
 export const mealPlanRouter = Router();
@@ -31,8 +32,7 @@ mealPlanRouter.post("/meal-plan", async (req, res) => {
     const result = await generateMealPlan(mealGroups);
     res.json(result);
   } catch (error) {
-    console.error("Failed to generate meal plan", error);
-    res.status(502).json({ error: "Failed to generate meal plan. Please try again." });
+    respondWithUpstreamError(res, "Failed to generate meal plan", error);
   }
 });
 
@@ -62,7 +62,6 @@ mealPlanRouter.post("/meal-plan/:id/regenerate-meal", async (req, res) => {
     }
     res.json({ meal });
   } catch (error) {
-    console.error("Failed to regenerate meal", error);
-    res.status(502).json({ error: "Failed to regenerate meal. Please try again." });
+    respondWithUpstreamError(res, "Failed to regenerate meal", error);
   }
 });

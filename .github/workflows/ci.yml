@@ -23,7 +23,7 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
-      - name: Run server tests
+      - name: Run tests
         run: npm test
 
       - name: Build

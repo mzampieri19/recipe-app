@@ -1,4 +1,12 @@
 @media print {
+  /* Zeroing the page margin removes the space Chrome reserves for its own
+     header/footer (page title, URL, date, page numbers) — there's nothing left
+     to draw them in. We add the margin back below as padding on the content
+     itself instead, so the page doesn't print edge-to-edge. */
+  @page {
+    margin: 0;
+  }
+
   .no-print {
     display: none !important;
   }
@@ -8,17 +16,36 @@
   }
 
   body {
+    font-family: Georgia, "Times New Roman", serif;
     font-size: 12pt;
+    line-height: 1.5;
     background: white;
     color: black;
   }
 
   /* On screen, print pages share the same centered/padded .page layout as the
-     rest of the app; on paper that constraint just wastes margin, so drop it. */
+     rest of the app; on paper that constraint just wastes margin, so replace
+     it with real page margins instead. */
   .print-layout {
     max-width: none;
-    padding: 0;
     margin: 0;
+    padding: 1.5cm 2cm;
+  }
+
+  .print-layout h1 {
+    font-size: 1.4rem;
+    border-bottom: 1px solid #000;
+    padding-bottom: 0.3rem;
+    margin-bottom: 1rem;
+  }
+
+  .print-layout h2 {
+    font-size: 1.15rem;
+  }
+
+  .print-layout h3 {
+    font-size: 1rem;
+    margin-bottom: 0.3rem;
   }
 
   /* One recipe per printed page. Shopping list aisles are NOT included in this —

@@ -19,6 +19,7 @@ export interface InstructionStep {
 }
 
 export interface PlannedMeal {
+  mealIndex: number;
   groupIndex: number;
   spoonacularId: number;
   title: string;

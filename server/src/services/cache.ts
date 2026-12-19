@@ -14,6 +14,7 @@ function searchCacheKey(params: ComplexSearchParams): string {
     `cuisine=${params.cuisine ?? ""}`,
     `diet=${params.diet ?? ""}`,
     `query=${params.query ?? ""}`,
+    `type=${params.type ?? ""}`,
     `number=${params.number}`,
   ].join("&");
 }

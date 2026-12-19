@@ -48,16 +48,17 @@ mealPlanRouter.get("/meal-plan/:id", (req, res) => {
 
 mealPlanRouter.post("/meal-plan/:id/regenerate-meal", async (req, res) => {
   const id = Number(req.params.id);
-  const groupIndex = Number(req.body?.groupIndex);
-  if (!Number.isInteger(groupIndex)) {
-    res.status(400).json({ error: "groupIndex is required" });
+  const mealIndex = Number(req.body?.mealIndex);
+  if (!Number.isInteger(mealIndex)) {
+    res.status(400).json({ error: "mealIndex is required" });
     return;
   }
+  const descriptor = typeof req.body?.descriptor === "string" ? req.body.descriptor : undefined;
 
   try {
-    const meal = await regenerateMeal(id, groupIndex);
+    const meal = await regenerateMeal(id, mealIndex, descriptor);
     if (!meal) {
-      res.status(404).json({ error: "Could not regenerate meal for that plan/group" });
+      res.status(404).json({ error: "Could not find a matching recipe for that meal. Try a different request." });
       return;
     }
     res.json({ meal });

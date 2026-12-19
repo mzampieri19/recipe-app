@@ -4,6 +4,9 @@ import { cachedComplexSearch, cachedRecipeInformation } from "./cache.js";
 import { scaleIngredients } from "./scalingService.js";
 import type { MealGroup, MealPlanResult, PlannedMeal } from "../types/domain.js";
 
+/** Always required so plans surface main dishes, not desserts/snacks/drinks. */
+const MEAL_TYPE = "main course";
+
 function relaxationAttempts(intent: SearchIntent): SearchIntent[] {
   const attempts: SearchIntent[] = [intent];
   if (intent.diet) attempts.push({ ...intent, diet: undefined });
@@ -22,6 +25,7 @@ async function findCandidates(
       cuisine: attempt.cuisine,
       diet: attempt.diet,
       query: attempt.query,
+      type: MEAL_TYPE,
       number: needed * 3,
       instructionsRequired: true,
       addRecipeInformation: false,
@@ -34,6 +38,31 @@ async function findCandidates(
     }
   }
   return [];
+}
+
+async function buildMeal(
+  spoonacularId: number,
+  mealIndex: number,
+  groupIndex: number,
+  servingsPerMeal: number
+): Promise<PlannedMeal> {
+  const recipe = await cachedRecipeInformation(spoonacularId);
+  const ingredients = scaleIngredients(recipe.extendedIngredients, servingsPerMeal, recipe.servings);
+  const steps = recipe.analyzedInstructions[0]?.steps ?? [];
+
+  return {
+    mealIndex,
+    groupIndex,
+    spoonacularId,
+    title: recipe.title,
+    imageUrl: recipe.image ?? null,
+    cuisines: recipe.cuisines,
+    requestedServings: servingsPerMeal,
+    sourceServings: recipe.servings,
+    ingredients,
+    instructions: steps.map((step) => ({ number: step.number, step: step.step })),
+    readyInMinutes: recipe.readyInMinutes ?? null,
+  };
 }
 
 export async function generateMealPlan(mealGroups: MealGroup[]): Promise<MealPlanResult> {
@@ -57,26 +86,7 @@ export async function generateMealPlan(mealGroups: MealGroup[]): Promise<MealPla
 
     for (const spoonacularId of candidateIds) {
       usedIds.add(spoonacularId);
-      const recipe = await cachedRecipeInformation(spoonacularId);
-      const ingredients = scaleIngredients(
-        recipe.extendedIngredients,
-        group.servingsPerMeal,
-        recipe.servings
-      );
-      const steps = recipe.analyzedInstructions[0]?.steps ?? [];
-
-      meals.push({
-        groupIndex,
-        spoonacularId,
-        title: recipe.title,
-        imageUrl: recipe.image ?? null,
-        cuisines: recipe.cuisines,
-        requestedServings: group.servingsPerMeal,
-        sourceServings: recipe.servings,
-        ingredients,
-        instructions: steps.map((step) => ({ number: step.number, step: step.step })),
-        readyInMinutes: recipe.readyInMinutes ?? null,
-      });
+      meals.push(await buildMeal(spoonacularId, meals.length, groupIndex, group.servingsPerMeal));
     }
   }
 
@@ -103,7 +113,8 @@ export function getMealPlan(id: number): { meals: PlannedMeal[] } | undefined {
 
 export async function regenerateMeal(
   mealPlanId: number,
-  groupIndex: number
+  mealIndex: number,
+  overrideDescriptor?: string
 ): Promise<PlannedMeal | undefined> {
   const planRow = db
     .prepare("SELECT meal_groups_json, plan_json FROM meal_plans WHERE id = ?")
@@ -112,41 +123,22 @@ export async function regenerateMeal(
 
   const mealGroups = JSON.parse(planRow.meal_groups_json) as MealGroup[];
   const meals = JSON.parse(planRow.plan_json) as PlannedMeal[];
-  const group = mealGroups[groupIndex];
+  const targetMeal = meals[mealIndex];
+  if (!targetMeal) return undefined;
+
+  const group = mealGroups[targetMeal.groupIndex];
   if (!group) return undefined;
 
+  const descriptor = overrideDescriptor?.trim() || group.descriptor;
   const usedIds = new Set(meals.map((meal) => meal.spoonacularId));
-  const parsed = parseDescriptor(group.descriptor);
+  const parsed = parseDescriptor(descriptor);
   const intent = applyFavoriteBias(parsed);
   const [candidateId] = await findCandidates(intent, 1, usedIds);
   if (!candidateId) return undefined;
 
-  const recipe = await cachedRecipeInformation(candidateId);
-  const ingredients = scaleIngredients(
-    recipe.extendedIngredients,
-    group.servingsPerMeal,
-    recipe.servings
-  );
-  const steps = recipe.analyzedInstructions[0]?.steps ?? [];
+  const newMeal = await buildMeal(candidateId, mealIndex, targetMeal.groupIndex, group.servingsPerMeal);
 
-  const newMeal: PlannedMeal = {
-    groupIndex,
-    spoonacularId: candidateId,
-    title: recipe.title,
-    imageUrl: recipe.image ?? null,
-    cuisines: recipe.cuisines,
-    requestedServings: group.servingsPerMeal,
-    sourceServings: recipe.servings,
-    ingredients,
-    instructions: steps.map((step) => ({ number: step.number, step: step.step })),
-    readyInMinutes: recipe.readyInMinutes ?? null,
-  };
-
-  const indexToReplace = meals.findIndex((meal) => meal.groupIndex === groupIndex);
-  const updatedMeals =
-    indexToReplace === -1
-      ? [...meals, newMeal]
-      : meals.map((meal, i) => (i === indexToReplace ? newMeal : meal));
+  const updatedMeals = meals.map((meal, i) => (i === mealIndex ? newMeal : meal));
 
   db.prepare("UPDATE meal_plans SET plan_json = ? WHERE id = ?").run(
     JSON.stringify(updatedMeals),

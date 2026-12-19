@@ -11,7 +11,7 @@ export function PrintLayout({
   children: ReactNode;
 }) {
   return (
-    <div className="print-layout">
+    <div className="page print-layout">
       <div className="print-layout__toolbar no-print">
         <Link to={backTo}>&larr; Back</Link>
         <button type="button" onClick={() => window.print()}>

@@ -52,6 +52,8 @@ export interface ComplexSearchParams {
   cuisine?: string;
   diet?: string;
   query?: string;
+  /** Spoonacular recipe type, e.g. "main course". Used to exclude snacks/desserts/drinks from meal plans. */
+  type?: string;
   number: number;
   instructionsRequired?: boolean;
   addRecipeInformation?: boolean;

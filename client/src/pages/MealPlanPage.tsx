@@ -11,6 +11,7 @@ export function MealPlanPage() {
   const [meals, setMeals] = useState<PlannedMeal[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [regenerating, setRegenerating] = useState<number | null>(null);
+  const [requestText, setRequestText] = useState<Record<number, string>>({});
 
   useEffect(() => {
     api
@@ -19,16 +20,15 @@ export function MealPlanPage() {
       .catch((err) => setError(err instanceof Error ? err.message : "Failed to load meal plan"));
   }, [mealPlanId]);
 
-  async function handleRegenerate(groupIndex: number) {
-    setRegenerating(groupIndex);
+  async function handleRegenerate(mealIndex: number) {
+    setRegenerating(mealIndex);
+    setError(null);
     try {
-      const { meal } = await api.regenerateMeal(mealPlanId, groupIndex);
+      const { meal } = await api.regenerateMeal(mealPlanId, mealIndex, requestText[mealIndex]);
       setMeals((prev) => {
         if (!prev) return prev;
-        const idx = prev.findIndex((m) => m.groupIndex === groupIndex);
-        if (idx === -1) return prev;
         const next = [...prev];
-        next[idx] = meal;
+        next[mealIndex] = meal;
         return next;
       });
     } catch (err) {
@@ -51,8 +51,8 @@ export function MealPlanPage() {
         </div>
       </div>
 
-      {meals.map((meal, i) => (
-        <div key={`${meal.groupIndex}-${meal.spoonacularId}-${i}`} className="meal-plan__meal">
+      {meals.map((meal) => (
+        <div key={meal.mealIndex} className="meal-plan__meal">
           <RecipeCard
             spoonacularId={meal.spoonacularId}
             title={meal.title}
@@ -60,14 +60,27 @@ export function MealPlanPage() {
             cuisines={meal.cuisines}
             readyInMinutes={meal.readyInMinutes}
           >
-            <button
-              type="button"
-              className="no-print"
-              disabled={regenerating === meal.groupIndex}
-              onClick={() => handleRegenerate(meal.groupIndex)}
-            >
-              {regenerating === meal.groupIndex ? "Regenerating…" : "Regenerate this meal"}
-            </button>
+            <div className="meal-plan__regenerate no-print">
+              <input
+                type="text"
+                placeholder="Craving something specific? (e.g. tacos)"
+                value={requestText[meal.mealIndex] ?? ""}
+                onChange={(e) =>
+                  setRequestText((prev) => ({ ...prev, [meal.mealIndex]: e.target.value }))
+                }
+              />
+              <button
+                type="button"
+                disabled={regenerating === meal.mealIndex}
+                onClick={() => handleRegenerate(meal.mealIndex)}
+              >
+                {regenerating === meal.mealIndex
+                  ? "Regenerating…"
+                  : requestText[meal.mealIndex]
+                    ? "Replace this meal"
+                    : "Regenerate this meal"}
+              </button>
+            </div>
           </RecipeCard>
           <RecipeInstructions meal={meal} />
         </div>

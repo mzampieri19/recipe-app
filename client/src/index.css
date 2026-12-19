@@ -161,6 +161,18 @@ input[type="number"] {
   margin-top: 0.25rem;
 }
 
+.meal-plan__regenerate {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.meal-plan__regenerate input {
+  flex: 1;
+  min-width: 200px;
+}
+
 .star-toggle {
   background: transparent;
   border: none;
@@ -263,4 +275,32 @@ input[type="number"] {
   height: 0.8em;
   border: 1px solid var(--color-text);
   margin-right: 0.4em;
+}
+
+.print-shopping-list__aisle {
+  margin-bottom: 1.5rem;
+}
+
+.history-list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.history-list__item {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+}
+
+.history-list__date {
+  color: var(--color-text-muted);
+  font-size: 0.85em;
+  white-space: nowrap;
 }

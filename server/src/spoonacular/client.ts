@@ -61,6 +61,7 @@ export async function complexSearch(
     cuisine: params.cuisine,
     diet: params.diet,
     query: params.query,
+    type: params.type,
     number: params.number,
     instructionsRequired: params.instructionsRequired,
     addRecipeInformation: params.addRecipeInformation,

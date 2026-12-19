@@ -32,7 +32,7 @@ export function MealGroupRow({ group, onChange, onRemove, removable }: MealGroup
         Type of food (optional)
         <input
           type="text"
-          placeholder="e.g. Italian, vegetarian, something spicy"
+          placeholder="e.g. Italian, vegetarian, tacos, something spicy"
           value={group.descriptor ?? ""}
           onChange={(e) => onChange({ ...group, descriptor: e.target.value })}
         />

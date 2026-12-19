@@ -19,6 +19,8 @@ export interface InstructionStep {
 }
 
 export interface PlannedMeal {
+  /** Position of this meal within the plan's meals array — stable identity for regeneration. */
+  mealIndex: number;
   groupIndex: number;
   spoonacularId: number;
   title: string;

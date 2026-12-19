@@ -32,11 +32,12 @@ export function getMealPlan(id: number): Promise<{ meals: PlannedMeal[] }> {
 
 export function regenerateMeal(
   mealPlanId: number,
-  groupIndex: number
+  mealIndex: number,
+  descriptor?: string
 ): Promise<{ meal: PlannedMeal }> {
   return request(`/meal-plan/${mealPlanId}/regenerate-meal`, {
     method: "POST",
-    body: JSON.stringify({ groupIndex }),
+    body: JSON.stringify({ mealIndex, descriptor }),
   });
 }
 

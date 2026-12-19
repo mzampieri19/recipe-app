@@ -13,6 +13,16 @@
     color: black;
   }
 
+  /* On screen, print pages share the same centered/padded .page layout as the
+     rest of the app; on paper that constraint just wastes margin, so drop it. */
+  .print-layout {
+    max-width: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  /* One recipe per printed page. Shopping list aisles are NOT included in this —
+     they should flow together onto as few pages as the content needs. */
   .recipe-section {
     page-break-after: always;
   }

@@ -18,7 +18,7 @@ export function PrintShoppingListPage() {
   return (
     <PrintLayout title="Shopping list" backTo={`/plan/${mealPlanId}/shopping-list`}>
       {aisles.map((group) => (
-        <section key={group.aisle} className="recipe-section">
+        <section key={group.aisle} className="print-shopping-list__aisle">
           <h2>{group.aisle}</h2>
           <ul>
             {group.items.map((item) =>

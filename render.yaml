@@ -3,7 +3,10 @@ services:
     name: recipe-app
     runtime: node
     plan: free
-    buildCommand: npm ci && npm run build
+    # --include=dev is required here: NODE_ENV=production (set below) makes
+    # npm skip devDependencies by default, but typescript/vite/@types/node
+    # (needed to actually build the client and server) live there.
+    buildCommand: npm ci --include=dev && npm run build
     startCommand: npm start
     envVars:
       - key: NODE_ENV

@@ -41,8 +41,9 @@
   background: var(--color-bg);
 }
 
+/* System-preference dark mode, unless the toggle has explicitly forced light. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --color-bg: #1c1814;
     --color-surface: #26211b;
     --color-surface-sunken: #221d18;
@@ -59,6 +60,25 @@
     --shadow-md: 0 6px 16px rgba(0, 0, 0, 0.35);
     --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.45);
   }
+}
+
+/* Explicit dark mode from the toggle, regardless of system preference. */
+:root[data-theme="dark"] {
+  --color-bg: #1c1814;
+  --color-surface: #26211b;
+  --color-surface-sunken: #221d18;
+  --color-border: #3c3328;
+  --color-text: #f2ece2;
+  --color-text-muted: #b6a999;
+  --color-primary: #e2824f;
+  --color-primary-hover: #ec986a;
+  --color-primary-tint: #3c2a1f;
+  --color-star: #e3b65f;
+  --color-error: #e2756f;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 6px 16px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.45);
 }
 
 * {
@@ -203,6 +223,12 @@ input[type="number"]:focus {
   color: var(--color-primary);
 }
 
+.app-header__right {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+}
+
 .app-nav {
   display: flex;
   gap: var(--space-5);
@@ -223,6 +249,25 @@ input[type="number"]:focus {
 .app-nav__link--active {
   color: var(--color-primary);
   border-bottom-color: var(--color-primary);
+}
+
+.theme-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  background: transparent;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  color: var(--color-text-muted);
+}
+
+.theme-toggle:hover:not(:disabled) {
+  background: var(--color-primary-tint);
+  border-color: var(--color-primary);
+  color: var(--color-primary);
 }
 
 /* ---- Page layout ---- */

@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import type { ReactNode } from "react";
 import * as api from "../api/client";
 import type { FavoriteIngredient, FavoriteRecipe } from "../types/domain";
+import { useToast } from "./ToastContext";
 
 interface FavoritesContextValue {
   favoriteRecipes: FavoriteRecipe[];
@@ -21,6 +22,7 @@ interface FavoritesContextValue {
 const FavoritesContext = createContext<FavoritesContextValue | undefined>(undefined);
 
 export function FavoritesProvider({ children }: { children: ReactNode }) {
+  const { showToast } = useToast();
   const [favoriteRecipes, setFavoriteRecipes] = useState<FavoriteRecipe[]>([]);
   const [favoriteIngredients, setFavoriteIngredients] = useState<FavoriteIngredient[]>([]);
 
@@ -48,27 +50,31 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
 
   const toggleFavoriteRecipe: FavoritesContextValue["toggleFavoriteRecipe"] = useCallback(
     async (recipe) => {
-      if (favoriteRecipeIds.has(recipe.spoonacularId)) {
+      const wasFavorite = favoriteRecipeIds.has(recipe.spoonacularId);
+      if (wasFavorite) {
         await api.removeFavoriteRecipe(recipe.spoonacularId);
       } else {
         await api.addFavoriteRecipe(recipe);
       }
       await refresh();
+      showToast(wasFavorite ? "Removed from favorites" : "Added to favorites");
     },
-    [favoriteRecipeIds, refresh]
+    [favoriteRecipeIds, refresh, showToast]
   );
 
   const toggleFavoriteIngredient = useCallback(
     async (name: string) => {
       const normalized = name.trim().toLowerCase();
-      if (favoriteIngredientNames.has(normalized)) {
+      const wasFavorite = favoriteIngredientNames.has(normalized);
+      if (wasFavorite) {
         await api.removeFavoriteIngredient(normalized);
       } else {
         await api.addFavoriteIngredient(normalized);
       }
       await refresh();
+      showToast(wasFavorite ? "Removed from favorites" : "Added to favorites");
     },
-    [favoriteIngredientNames, refresh]
+    [favoriteIngredientNames, refresh, showToast]
   );
 
   const value: FavoritesContextValue = {

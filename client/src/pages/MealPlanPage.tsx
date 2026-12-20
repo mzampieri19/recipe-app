@@ -3,11 +3,24 @@ import { Link, useParams } from "react-router-dom";
 import * as api from "../api/client";
 import { RecipeCard } from "../components/RecipeCard";
 import { RecipeInstructions } from "../components/RecipeInstructions";
+import { Skeleton } from "../components/Skeleton";
+import { useToast } from "../context/ToastContext";
 import type { PlannedMeal } from "../types/domain";
+
+function MealPlanSkeleton() {
+  return (
+    <div className="page">
+      <Skeleton style={{ height: "2.1rem", width: "260px", marginBottom: "1.5rem" }} />
+      <Skeleton style={{ height: "320px", borderRadius: "var(--radius-lg)", marginBottom: "1.5rem" }} />
+      <Skeleton style={{ height: "320px", borderRadius: "var(--radius-lg)" }} />
+    </div>
+  );
+}
 
 export function MealPlanPage() {
   const { id } = useParams<{ id: string }>();
   const mealPlanId = Number(id);
+  const { showToast } = useToast();
   const [meals, setMeals] = useState<PlannedMeal[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [regenerating, setRegenerating] = useState<number | null>(null);
@@ -31,6 +44,7 @@ export function MealPlanPage() {
         next[mealIndex] = meal;
         return next;
       });
+      showToast("Meal updated");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to regenerate meal");
     } finally {
@@ -39,7 +53,7 @@ export function MealPlanPage() {
   }
 
   if (error) return <div className="page error">{error}</div>;
-  if (!meals) return <div className="page">Loading plan…</div>;
+  if (!meals) return <MealPlanSkeleton />;
 
   return (
     <div className="page">

@@ -7,25 +7,46 @@ interface MealGroupRowProps {
   removable: boolean;
 }
 
+function NumberStepper({
+  value,
+  onChange,
+  label,
+}: {
+  value: number;
+  onChange: (value: number) => void;
+  label: string;
+}) {
+  return (
+    <div className="stepper">
+      <button type="button" aria-label={`Decrease ${label.toLowerCase()}`} onClick={() => onChange(Math.max(1, value - 1))}>
+        &minus;
+      </button>
+      <input
+        type="number"
+        min={1}
+        value={value}
+        onChange={(e) => onChange(Math.max(1, Number(e.target.value)))}
+      />
+      <button type="button" aria-label={`Increase ${label.toLowerCase()}`} onClick={() => onChange(value + 1)}>
+        +
+      </button>
+    </div>
+  );
+}
+
 export function MealGroupRow({ group, onChange, onRemove, removable }: MealGroupRowProps) {
   return (
     <div className="meal-group-row">
       <label>
         Meals
-        <input
-          type="number"
-          min={1}
-          value={group.count}
-          onChange={(e) => onChange({ ...group, count: Number(e.target.value) })}
-        />
+        <NumberStepper label="meals" value={group.count} onChange={(count) => onChange({ ...group, count })} />
       </label>
       <label>
         Servings each
-        <input
-          type="number"
-          min={1}
+        <NumberStepper
+          label="servings"
           value={group.servingsPerMeal}
-          onChange={(e) => onChange({ ...group, servingsPerMeal: Number(e.target.value) })}
+          onChange={(servingsPerMeal) => onChange({ ...group, servingsPerMeal })}
         />
       </label>
       <label className="meal-group-row__descriptor">

@@ -2,7 +2,19 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import * as api from "../api/client";
 import { ShoppingListGroup } from "../components/ShoppingListGroup";
+import { Skeleton } from "../components/Skeleton";
 import type { ShoppingListAisleGroup } from "../types/domain";
+
+function ShoppingListSkeleton() {
+  return (
+    <div className="page">
+      <Skeleton style={{ height: "2.1rem", width: "220px", marginBottom: "1.5rem" }} />
+      {[0, 1, 2].map((i) => (
+        <Skeleton key={i} style={{ height: "1.5rem", width: "60%", marginBottom: "1rem" }} />
+      ))}
+    </div>
+  );
+}
 
 export function ShoppingListPage() {
   const { id } = useParams<{ id: string }>();
@@ -18,7 +30,7 @@ export function ShoppingListPage() {
   }, [mealPlanId]);
 
   if (error) return <div className="page error">{error}</div>;
-  if (!aisles) return <div className="page">Loading shopping list…</div>;
+  if (!aisles) return <ShoppingListSkeleton />;
 
   return (
     <div className="page">

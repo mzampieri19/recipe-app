@@ -71,7 +71,11 @@ export function PlanBuilderPage() {
           />
         ))}
 
-        <button type="button" onClick={() => setGroups((prev) => [...prev, defaultGroup()])}>
+        <button
+          type="button"
+          className="btn-secondary"
+          onClick={() => setGroups((prev) => [...prev, defaultGroup()])}
+        >
           + Add another group of meals
         </button>
 

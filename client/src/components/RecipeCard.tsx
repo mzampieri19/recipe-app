@@ -36,10 +36,14 @@ export function RecipeCard({
             {isFavorite ? "★" : "☆"}
           </button>
         </div>
-        <p className="recipe-card__meta">
-          {cuisines.length > 0 && <span>{cuisines.join(", ")}</span>}
-          {readyInMinutes != null && <span> · {readyInMinutes} min</span>}
-        </p>
+        <div className="recipe-card__meta">
+          {cuisines.map((cuisine) => (
+            <span key={cuisine} className="pill">
+              {cuisine}
+            </span>
+          ))}
+          {readyInMinutes != null && <span className="recipe-card__time">{readyInMinutes} min</span>}
+        </div>
         {children}
       </div>
     </div>

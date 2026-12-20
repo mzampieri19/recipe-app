@@ -1,5 +1,6 @@
 import { useState } from "react";
 import * as api from "../api/client";
+import { EmptyState } from "../components/EmptyState";
 import { RecipeCard } from "../components/RecipeCard";
 import { useFavorites } from "../context/FavoritesContext";
 import type { SimilarRecipe } from "../types/domain";
@@ -25,7 +26,12 @@ export function FavoritesPage() {
 
       <section>
         <h2>Favorite recipes</h2>
-        {favoriteRecipes.length === 0 && <p>No favorite recipes yet.</p>}
+        {favoriteRecipes.length === 0 && (
+          <EmptyState
+            title="No favorite recipes yet."
+            description="Star a recipe from a meal plan to see it here."
+          />
+        )}
         <div className="recipe-grid">
           {favoriteRecipes.map((recipe) => (
             <div key={recipe.spoonacularId}>
@@ -61,7 +67,12 @@ export function FavoritesPage() {
 
       <section>
         <h2>Favorite ingredients</h2>
-        {favoriteIngredients.length === 0 && <p>No favorite ingredients yet.</p>}
+        {favoriteIngredients.length === 0 && (
+          <EmptyState
+            title="No favorite ingredients yet."
+            description="Star an ingredient from a recipe to see it here."
+          />
+        )}
         <ul className="tag-list">
           {favoriteIngredients.map((ingredient) => (
             <li key={ingredient.name} className="tag">
